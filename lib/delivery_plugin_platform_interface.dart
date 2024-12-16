@@ -23,10 +23,6 @@ abstract class DeliveryPluginPlatform extends PlatformInterface {
     _instance = instance;
   }
 
-  Future<String?> getPlatformVersion() {
-    throw UnimplementedError('platformVersion() has not been implemented.');
-  }
-
   Future<void> showAlarm({required Map<String, dynamic> message, required String entryPoint}) {
     throw UnimplementedError('showAlarm() has not been implemented.');
   }

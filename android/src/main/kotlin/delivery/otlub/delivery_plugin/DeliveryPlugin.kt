@@ -67,10 +67,5 @@ class DeliveryPlugin: FlutterPlugin, MethodCallHandler {
   override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
     channel.setMethodCallHandler(null)
   }
-  private fun showAlarm(message: Map<*, *>, entryPoint: String) {
-    val intent = Intent(context, FlutterAlarmActivity::class.java)
-    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    context.startActivity(intent)
 
-  }
 }
