@@ -1,19 +1,16 @@
-
-
-
 package delivery.otlub.delivery_plugin
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 
 class FlutterAlarmActivity : FlutterActivity() {
-    private var entryPoint: String = "flutterAlarmScreen"
     override fun getDartEntrypointFunctionName(): String {
-        Log.d("FlutterAlarmActivity", "passed EntryPoint: ${intent.getStringExtra("entryPoint")}")
-        Log.d("FlutterAlarmActivity", "static EntryPoint: $entryPoint")
-        return intent.getStringExtra("entryPoint") ?: entryPoint
+        val x: String? = intent.getStringExtra("entryPoint")
+        if (x.isNullOrEmpty()) {
+            throw IllegalArgumentException("Entrypoint Can Not Be Empty or Null!")
+        }
+        return "$x"
     }
 
     override fun onPostCreate(savedInstanceState: Bundle?) {

@@ -1,3 +1,4 @@
+import 'package:delivery_plugin_example/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +8,6 @@ import 'package:delivery_plugin/delivery_plugin.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  print('Firebase background message: ${message.toMap()}');
   DeliveryPlugin().showAlarm(
     message: message.toMap(),
     entryPoint: 'flutterAlarmScreen',
@@ -16,10 +16,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-    print('Firebase message: ${message.toMap()}');
-  });
+
   runApp(const MyApp());
 }
 
@@ -40,13 +37,15 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> initFirebase() async {
-    await Firebase.initializeApp();
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     FirebaseMessaging.instance.getToken().then((token) {
-      print('Firebase token: $token');
+      debugPrint('Firebase token: $token');
     });
     FirebaseMessaging.instance.onTokenRefresh.listen((token) {
-      print('Firebase token refreshed: $token');
+      debugPrint('Firebase token refreshed: $token');
     });
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {});
     setState(() {
       firebaseInitialized = true;
     });
