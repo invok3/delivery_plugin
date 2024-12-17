@@ -67,15 +67,16 @@ class FlutterAlarmService : Service() {
         val pendingIntent = PendingIntentCompat.getActivity(this,0,contentIntent,PendingIntent.FLAG_UPDATE_CURRENT,true)
 //        val pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_MUTABLE)
 
-        val stopIntent = Intent("stopService")
+        val cancelIntent = Intent(this, FlutterAlarmService::class.java)
+        cancelIntent.action = "stopService"
 
         val stopPendingIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            PendingIntentCompat.getForegroundService(this@FlutterAlarmService, 0,stopIntent,PendingIntent.FLAG_CANCEL_CURRENT,true)
+            PendingIntentCompat.getForegroundService(this@FlutterAlarmService, 0,cancelIntent,PendingIntent.FLAG_CANCEL_CURRENT,true)
         } else {
-            PendingIntentCompat.getService(this@FlutterAlarmService,0,stopIntent,PendingIntent.FLAG_CANCEL_CURRENT,true)
+            PendingIntentCompat.getService(this@FlutterAlarmService,0,cancelIntent,PendingIntent.FLAG_CANCEL_CURRENT,true)
         }
 
-        val stopServiceAction =Action(android.R.drawable.ic_delete, "Ignore",stopPendingIntent            )
+        val stopServiceAction = Action(android.R.drawable.ic_delete, "Ignore",stopPendingIntent)
 
         val builder = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
