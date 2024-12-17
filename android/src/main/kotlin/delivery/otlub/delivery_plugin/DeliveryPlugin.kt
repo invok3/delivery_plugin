@@ -17,10 +17,7 @@ import io.flutter.plugin.common.MethodChannel.Result
 
 /** DeliveryPlugin */
 class DeliveryPlugin: FlutterPlugin, MethodCallHandler {
-  /// The MethodChannel that will the communication between Flutter and native Android
-  ///
-  /// This local reference serves to register the plugin with the Flutter Engine and unregister it
-  /// when the Flutter Engine is detached from the Activity
+
   private lateinit var channel : MethodChannel
   private lateinit var context : Context
 
@@ -36,28 +33,31 @@ class DeliveryPlugin: FlutterPlugin, MethodCallHandler {
         result.success("Android ${android.os.Build.VERSION.RELEASE}")
       }
       "showAlarm" -> {
-//        val alarmArgs = call.arguments as Map<*, *>
-//        val message =alarmArgs["message"] as Map<*, *>
-//        val entryPoint = alarmArgs["entryPoint"] as String
-//        showAlarm(message, entryPoint)
         val args: List<Any> = call.arguments as List<Any>
         val message = args.first()
         val entryPoint = args.last()
         Log.d("DeliveryPlugin.kt", "message Type: ${message.javaClass.name}")
-        Log.d("DeliveryPlugin.kt", "message: ${message}")
+        Log.d("DeliveryPlugin.kt", "message: $message")
         Log.d("DeliveryPlugin.kt", "entryPoint Type: ${entryPoint.javaClass.name}")
-        Log.d("DeliveryPlugin.kt", "entryPoint: ${entryPoint}")
-        val intent = Intent(context, FlutterAlarmService::class.java).apply {
-          putExtra("message", message.toString())
-          putExtra("entryPoint", entryPoint.toString())
-        }
-        if(android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-          Log.d("DeliveryPlugin.kt", "Starting foreground service")
-          context.startForegroundService(intent)
-        } else {
-          Log.d("DeliveryPlugin.kt", "Starting background service") 
-          context.startService(intent)
-        }
+        Log.d("DeliveryPlugin.kt", "entryPoint: $entryPoint")
+        val intent = Intent(context, FlutterAlarmActivity.withEntryPoint("$entryPoint")::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+//        try{
+//          val intent = Intent(context, FlutterAlarmService::class.java).apply {
+//            putExtra("message", message.toString())
+//            putExtra("entryPoint", entryPoint.toString())
+//          }
+//          if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+//            Log.d("DeliveryPlugin.kt", "Starting foreground service")
+//            context.startForegroundService(intent)
+//          } else {
+//            Log.d("DeliveryPlugin.kt", "Starting background service")
+//            context.startService(intent)
+//          }
+//        }catch (e:Exception){
+//          Log.d("DeliveryPlugin.kt" ," Failed to start Flutter Alarm Service: ${e.message}")
+//        }
         result.success(null)
       }
       else -> result.notImplemented()
