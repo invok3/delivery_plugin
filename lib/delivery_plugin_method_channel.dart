@@ -9,8 +9,10 @@ class MethodChannelDeliveryPlugin extends DeliveryPluginPlatform {
   final methodChannel = const MethodChannel('delivery_plugin');
 
   @override
-  Future<void> showAlarm(
-      {required Map<String, dynamic> message, required String entryPoint}) async {
+  Future<void> showAlarm({
+    required Map<String, dynamic> message,
+    required String entryPoint,
+  }) async {
     await methodChannel.invokeMethod('showAlarm', [
       message,
       entryPoint,
