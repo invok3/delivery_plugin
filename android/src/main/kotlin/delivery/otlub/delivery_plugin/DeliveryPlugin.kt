@@ -1,7 +1,5 @@
 package delivery.otlub.delivery_plugin
 
-import android.app.Notification
-import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -17,7 +15,6 @@ import io.flutter.plugin.common.MethodChannel.Result
 
 /** DeliveryPlugin */
 class DeliveryPlugin: FlutterPlugin, MethodCallHandler {
-
   private lateinit var channel : MethodChannel
   private lateinit var context : Context
 
@@ -40,24 +37,17 @@ class DeliveryPlugin: FlutterPlugin, MethodCallHandler {
         Log.d("DeliveryPlugin.kt", "message: $message")
         Log.d("DeliveryPlugin.kt", "entryPoint Type: ${entryPoint.javaClass.name}")
         Log.d("DeliveryPlugin.kt", "entryPoint: $entryPoint")
-        val intent = Intent(context, FlutterAlarmActivity.withEntryPoint("$entryPoint")::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(intent)
-//        try{
-//          val intent = Intent(context, FlutterAlarmService::class.java).apply {
-//            putExtra("message", message.toString())
-//            putExtra("entryPoint", entryPoint.toString())
-//          }
-//          if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-//            Log.d("DeliveryPlugin.kt", "Starting foreground service")
-//            context.startForegroundService(intent)
-//          } else {
-//            Log.d("DeliveryPlugin.kt", "Starting background service")
-//            context.startService(intent)
-//          }
-//        }catch (e:Exception){
-//          Log.d("DeliveryPlugin.kt" ," Failed to start Flutter Alarm Service: ${e.message}")
-//        }
+        val intent = Intent(context, FlutterAlarmService::class.java).apply {
+          putExtra("message", message.toString())
+          putExtra("entryPoint", entryPoint.toString())
+        }
+        if(android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+          Log.d("DeliveryPlugin.kt", "Starting foreground service")
+          context.startForegroundService(intent)
+        } else {
+          Log.d("DeliveryPlugin.kt", "Starting background service")
+          context.startService(intent)
+        }
         result.success(null)
       }
       else -> result.notImplemented()
@@ -67,5 +57,9 @@ class DeliveryPlugin: FlutterPlugin, MethodCallHandler {
   override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
     channel.setMethodCallHandler(null)
   }
-
+//  private fun showAlarm(message: Map<*, *>, entryPoint: String) {
+//    val intent = Intent(context, FlutterAlarmActivity::class.java)
+//    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+//    context.startActivity(intent)
+//  }
 }

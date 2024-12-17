@@ -2,97 +2,91 @@ package delivery.otlub.delivery_plugin
 
 
 import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat //to notify
+import androidx.core.app.PendingIntentCompat
 import androidx.core.app.NotificationCompat.Action
 
 class FlutterAlarmService : Service() {
-    private var entryPoint: String? = null
-    private var message: String? = null
+
+    private var entryPoint: String = "flutterAlarmScreen"
+    private lateinit var firebaseMessage: Any
     private val channelId = "delivery_alarm_service"
     private val channelName = "Delivery Alarm Service"
+    private val title = "Delivery Alarm"
+    private val message = "New Orders To be Checked"
     private val notificationID = 1;
 
     override fun onBind(p0: Intent?): IBinder? {
         return null
     }
 
-    override fun onCreate() {
-        super.onCreate()
-        startForeground(notificationID, createNotification())
-//        showFullScreenIntent()
-    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == "stopService") {
             stopForeground(true)
             stopSelf()
             return START_NOT_STICKY
+        }else{
+            val entrypointOverride = intent?.getStringExtra("entryPoint")
+            val firebaseMessageOverride = intent?.getStringExtra("message")
+            if (entrypointOverride != null) {
+                entryPoint = entrypointOverride
+            }
+            if (firebaseMessageOverride != null) {
+                firebaseMessage = firebaseMessageOverride
+            }
+            startForeground(notificationID, createNotification())
         }
-        
-        entryPoint = intent?.getStringExtra("entryPoint")
-        message = intent?.getStringExtra("message")
         return START_NOT_STICKY
     }
 
     private fun createNotification(): Notification {
+        Log.d("FlutterAlarmService.kt", "createNotification")
 
-        val importance = android.app.NotificationManager.IMPORTANCE_HIGH
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = android.app.NotificationChannel(
-                channelId,
-                channelName,
-                importance
-            )
-            val notificationManager = getSystemService(android.app.NotificationManager::class.java)
+            val channel = NotificationChannel(channelId, channelName, NotificationManager.IMPORTANCE_HIGH).apply {
+                description = channelName
+            }
+            val notificationManager: NotificationManager =
+                getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
         }
-        val stopServiceAction =
-            Action(
-                android.R.drawable.ic_delete, "Ignore",
 
-                PendingIntent
-                    .getService(
-                        this, 0, Intent(this, FlutterAlarmService::class.java)
-                            .apply {
-                                action = "stopService"
-                            }, PendingIntent.FLAG_MUTABLE
-                    )
-            )
-        return androidx.core.app.NotificationCompat.Builder(this, channelId)
+        val contentIntent = Intent(this,FlutterAlarmActivity::class.java)
+        contentIntent.putExtra("entryPoint",entryPoint)
+        val pendingIntent = PendingIntentCompat.getActivity(this,0,contentIntent,PendingIntent.FLAG_UPDATE_CURRENT,true)
+//        val pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_MUTABLE)
+
+        val stopIntent = Intent("stopService")
+
+        val stopPendingIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            PendingIntentCompat.getForegroundService(this@FlutterAlarmService, 0,stopIntent,PendingIntent.FLAG_CANCEL_CURRENT,true)
+        } else {
+            PendingIntentCompat.getService(this@FlutterAlarmService,0,stopIntent,PendingIntent.FLAG_CANCEL_CURRENT,true)
+        }
+
+        val stopServiceAction =Action(android.R.drawable.ic_delete, "Ignore",stopPendingIntent            )
+
+        val builder = NotificationCompat.Builder(this, channelId)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setPriority(NotificationCompat.PRIORITY_MAX) // For SDK < 26
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
             .addAction(stopServiceAction)
-            .setContentTitle("Delivery Alarm")
-            .setContentText("New Orders To be Checked")
-            .setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(
-                PendingIntent.getActivity(
-                    this, 0, Intent(
-                        this, FlutterAlarmActivity.withEntryPoint(
-                            entryPoint ?: "flutterAlarmScreen"
-                        )::class.java
-                    ), PendingIntent.FLAG_MUTABLE
-                )
-            )
-            .build()
-    }
 
-//    private fun showFullScreenIntent() {
-//        val fullScreenIntent = Intent(this, FlutterAlarmActivity.withEntryPoint(entryPoint ?: "flutterAlarmScreen")::class.java).apply {
-//            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-//        }
-//        val fullScreenPendingIntent = PendingIntent.getActivity(
-//            this, 0,
-//            fullScreenIntent,
-//            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-//        )
-//        val notification = createNotification()
-//
-//        startForeground(notificationID, notification)
-//    }
+        return builder.build()
+    }
 
 }
