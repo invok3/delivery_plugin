@@ -26,4 +26,8 @@ abstract class DeliveryPluginPlatform extends PlatformInterface {
   Future<void> showAlarm({required Map<String, dynamic> message, required String entryPoint}) {
     throw UnimplementedError('showAlarm() has not been implemented.');
   }
+
+  Future<void> cancelAlarm() {
+    throw UnimplementedError('cancelAlarm() has not been implemented.');
+  }
 }

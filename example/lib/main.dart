@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:delivery_plugin_example/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -7,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 
 import 'package:delivery_plugin/delivery_plugin.dart';
+import 'package:flutter/services.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -53,6 +52,7 @@ class _MyAppState extends State<MyApp> {
     });
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {});
+    FirebaseMessaging.instance.subscribeToTopic('test');
     setState(() {
       firebaseInitialized = true;
     });
@@ -89,7 +89,10 @@ void flutterAlarmScreen() {
             Text('Flutter Alarm Screen'),
             SizedBox(width: double.maxFinite),
             ElevatedButton(
-              onPressed: () {},
+              onPressed: () {
+                DeliveryPlugin().cancelAlarm();
+                SystemNavigator.pop();
+              },
               child: Text('cancel alarm'),
             ),
           ],
