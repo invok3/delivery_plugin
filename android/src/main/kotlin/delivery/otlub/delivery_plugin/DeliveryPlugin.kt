@@ -57,6 +57,13 @@ class DeliveryPlugin : FlutterPlugin, MethodCallHandler {
                 result.success(null)
             }
 
+            "cancelAlarm" -> {
+                val cancelIntent = Intent(context, FlutterAlarmService::class.java)
+                cancelIntent.action = "stopService"
+                context.startService(cancelIntent)
+                result.success(null)
+            }
+
             else -> result.notImplemented()
         }
     }

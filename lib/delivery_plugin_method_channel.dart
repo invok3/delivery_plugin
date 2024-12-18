@@ -18,4 +18,9 @@ class MethodChannelDeliveryPlugin extends DeliveryPluginPlatform {
       entryPoint,
     ]);
   }
+
+  @override
+  Future<void> cancelAlarm() async {
+    await methodChannel.invokeMethod('cancelAlarm');
+  }
 }

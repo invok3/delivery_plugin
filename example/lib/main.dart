@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 
 import 'package:delivery_plugin/delivery_plugin.dart';
+import 'package:flutter/services.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -88,7 +89,10 @@ void flutterAlarmScreen() {
             Text('Flutter Alarm Screen'),
             SizedBox(width: double.maxFinite),
             ElevatedButton(
-              onPressed: () {},
+              onPressed: () {
+                DeliveryPlugin().cancelAlarm();
+                SystemNavigator.pop();
+              },
               child: Text('cancel alarm'),
             ),
           ],
