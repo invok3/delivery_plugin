@@ -15,7 +15,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat //to notify
 import androidx.core.app.PendingIntentCompat
 import androidx.core.app.NotificationCompat.Action
-import androidx.core.app.NotificationCompat.FOREGROUND_SERVICE_DEFAULT
+
 import androidx.core.app.ServiceCompat
 
 class FlutterAlarmService : Service() {
@@ -41,7 +41,10 @@ class FlutterAlarmService : Service() {
                 stopForeground(true)
             }
             stopSelf()
+            Log.d(this.javaClass.name, "Trying to acquireWakeLock")
+
         } else {
+
             val entrypointOverride = intent?.getStringExtra("entryPoint")
             val firebaseMessageOverride = intent?.getStringExtra("message")
             if (entrypointOverride != null) {
@@ -61,8 +64,10 @@ class FlutterAlarmService : Service() {
                 ServiceCompat.startForeground(
                     this, notificationID, createNotification(),
                     512
-                );
+                )
             }
+            Log.d(this.javaClass.name, "Trying to acquireWakeLock")
+
         }
         return START_NOT_STICKY
     }
