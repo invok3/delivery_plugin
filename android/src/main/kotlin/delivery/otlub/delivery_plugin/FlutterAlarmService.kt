@@ -7,12 +7,16 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat //to notify
 import androidx.core.app.PendingIntentCompat
 import androidx.core.app.NotificationCompat.Action
+import androidx.core.app.NotificationCompat.FOREGROUND_SERVICE_DEFAULT
+import androidx.core.app.ServiceCompat
 
 class FlutterAlarmService : Service() {
 
@@ -22,7 +26,7 @@ class FlutterAlarmService : Service() {
     private val channelName = "Delivery Alarm Service"
     private val title = "Delivery Alarm"
     private val message = "New Orders To be Checked"
-    private val notificationID = 1
+    private val notificationID = 1945
 
     override fun onBind(p0: Intent?): IBinder? {
         return null
@@ -46,7 +50,19 @@ class FlutterAlarmService : Service() {
             if (firebaseMessageOverride != null) {
                 firebaseMessage = firebaseMessageOverride
             }
-            startForeground(notificationID, createNotification())
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                Log.d("FlutterAlarmService", "starting new")
+                ServiceCompat.startForeground(
+                    this, notificationID, createNotification(),
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING
+                )
+            } else {
+                Log.d("FlutterAlarmService", "starting old")
+                ServiceCompat.startForeground(
+                    this, notificationID, createNotification(),
+                    512
+                );
+            }
         }
         return START_NOT_STICKY
     }

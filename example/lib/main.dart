@@ -51,6 +51,7 @@ class _MyAppState extends State<MyApp> {
     });
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {});
+    FirebaseMessaging.instance.subscribeToTopic('test');
     setState(() {
       firebaseInitialized = true;
     });
