@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat //to notify
@@ -44,6 +45,11 @@ class FlutterAlarmService : Service() {
             Log.d(this.javaClass.name, "Trying to acquireWakeLock")
 
         } else {
+            // Wake the device
+        wakeDevice()
+
+        // Show the incoming call screen
+        showIncomingCallScreen()
 
             val entrypointOverride = intent?.getStringExtra("entryPoint")
             val firebaseMessageOverride = intent?.getStringExtra("message")
@@ -129,7 +135,7 @@ class FlutterAlarmService : Service() {
             .setPriority(NotificationCompat.PRIORITY_MAX) // Heads-up lower if not working For SDK < 26
             .setCategory(NotificationCompat.CATEGORY_ALARM) // call or alarm
             .setDefaults(NotificationCompat.DEFAULT_ALL) // defaults all hover for details
-            //.setSound() //
+            .setSound(null) // set sound to null
             .setAutoCancel(true) // ??
             .setContentIntent(pendingIntent) // when clicked
             .addAction(stopServiceAction) // actions
@@ -138,5 +144,20 @@ class FlutterAlarmService : Service() {
         return builder.build()
     }
 
+    private fun wakeDevice() {
+        val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+        val wakeLock = powerManager.newWakeLock(
+            PowerManager.FULL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE,
+            "MyApp::MyWakelockTag"
+        )
+        wakeLock.acquire(3000) // Wake the device for 3 seconds
+    }
+
+    private fun showIncomingCallScreen() {
+        val intent = Intent(this, FlutterAlarmActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        startActivity(intent)
+    }
 
 }
