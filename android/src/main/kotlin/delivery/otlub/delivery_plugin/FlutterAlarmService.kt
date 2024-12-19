@@ -13,6 +13,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -36,7 +37,9 @@ class FlutterAlarmService : Service() {
     private var mediaPlayer: MediaPlayer? = null
     private val defaultRingtoneReference: Uri = Settings.System.DEFAULT_RINGTONE_URI
     private var actualRingtoneUri: Uri? = null
-//    private val silentUri:Uri =  Uri.parse("android.resource://" + this.packageName + "/" + R.raw.silent); // Silent audio file if needed
+
+    //    private val silentUri:Uri =  Uri.parse("android.resource://" + this.packageName + "/" + R.raw.silent); // Silent audio file if needed
+    private var ringtone: Ringtone? = null
 
     override fun onBind(p0: Intent?): IBinder? {
         return null
@@ -46,9 +49,17 @@ class FlutterAlarmService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val action = intent?.action
         if (action == "stopService") {
-            killService()
+            try {
+                killService()
+            } catch (e: Exception) {
+                Log.d(this.javaClass.name + "onStartCommand => ", "Failed to kill service!")
+            }
         } else {
-            runService(intent)
+            try {
+                runService(intent)
+            } catch (e: Exception) {
+                Log.d(this.javaClass.name + "onStartCommand => ", "Failed to start service!")
+            }
         }
         return START_NOT_STICKY
     }
@@ -143,16 +154,40 @@ class FlutterAlarmService : Service() {
 
     private fun startRingtone() {
         // Initialize MediaPlayer
-        mediaPlayer = MediaPlayer.create(this, actualRingtoneUri)
-        mediaPlayer!!.isLooping = true
-        mediaPlayer!!.start()
+        val mUri: Uri = actualRingtoneUri ?: defaultRingtoneReference
+        Log.d(
+            this.javaClass.name, " actualRingtoneUri ${
+                if (actualRingtoneUri == null) {
+                    "=="
+                } else {
+                    "!="
+                }
+            } null"
+        )
+        Log.d(this.javaClass.name, " Got Ringtone Uri: $mUri")
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            ringtone = RingtoneManager.getRingtone(this, mUri)
+            ringtone!!.isLooping = true
+            ringtone!!.play()
+        } else {
+            mediaPlayer = MediaPlayer.create(this, mUri)
+            mediaPlayer!!.isLooping = true
+            mediaPlayer!!.start()
+        }
     }
 
     // Stop the alarm when needed
     private fun stopRingtone() {
-        mediaPlayer!!.stop()
-        mediaPlayer!!.release()
-        mediaPlayer = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            ringtone!!.stop()
+            ringtone = null
+        } else {
+            mediaPlayer!!.stop()
+            mediaPlayer!!.release()
+            mediaPlayer = null
+        }
+
     }
 
     private fun killService() {
@@ -164,6 +199,7 @@ class FlutterAlarmService : Service() {
         }
         stopSelf()
     }
+
     private fun runService(intent: Intent?) {
         actualRingtoneUri =
             RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_RINGTONE)
@@ -180,16 +216,23 @@ class FlutterAlarmService : Service() {
             startForeground(
                 notificationID,
                 createNotification(),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING)
-        } else if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING
+            )
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             Log.d("FlutterAlarmService", "starting old")
-            startForeground(notificationID,
-                createNotification())
-        }else{
+            startForeground(
+                notificationID,
+                createNotification()
+            )
+        } else {
             //TODO sdk < 29
         }
-        Log.d(this.javaClass.name, "Trying to acquireWakeLock")
-        startRingtone()
+        Log.d(this.javaClass.name, "Trying to startRingtone")
+        try {
+            startRingtone()
+        } catch (e: Exception) {
+            Log.d(this.javaClass.name, " runService.StartRingtone => failed to start Ringtone $e")
+        }
     }
 
 }

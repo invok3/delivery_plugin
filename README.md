@@ -62,11 +62,10 @@ This plugin can be integrated with various event sources:
 #### Compatibility Status
 | Android SDK | Status | Notes |
 |-------------|--------|-------|
-| SDK 31 (Android 12) | ✅ | Fully tested and functional |
-| SDK 32+ (Android 12L+) | 🤖 | Not tested yet |
+| SDK 34 (Android 14) | 🤖 | Not tested yet |
+| SDK 33 (Android 13) | ✅ | Fully tested and functional |
+| SDK 31-32 (Android 12/12L) | ✅ | Fully tested and functional |
 | SDK 21-30 | 🤖 | Not tested yet |
-
-> 🤖 = Planned for testing
 
 ### iOS 🔧
 - Uses Swift for native implementation
@@ -76,8 +75,6 @@ This plugin can be integrated with various event sources:
 | iOS Version | Status | Notes |
 |-------------|--------|-------|
 | iOS 12-17 | ⚠️ | Not tested at all |
-
-> ⚠️ = Not tested at all
 
 - Pending implementations:
   - Alarm handling
@@ -92,8 +89,8 @@ This plugin can be integrated with various event sources:
 ### Android
 | Issue | Status | Priority | Description |
 |-------|--------|----------|-------------|
-| Entry Point Null | 🔴 | High | Entry point becomes null when alarm screen is not properly closed. Need to: <br>- Track when this occurs<br>- Add null safety checks<br>- Implement proper cleanup<br>- Add logging for debugging |
-| Service Lifecycle | 🟡 | Medium | Need to verify service behavior across different Android versions |
+| Entry Point Null | ✅ | High | Fixed: Implemented proper cleanup and null safety checks |
+| Service Lifecycle | ✅ | Medium | Verified service behavior on Android 13 (SDK 33) |
 | Message Parameter Refactor | 🟡 | Medium | Refactor message parameter to influence:<br>- Notification title<br>- Notification message<br>- Alarm type<br>- Alarm sound<br>- Other customizable fields |
 
 ### iOS
@@ -121,12 +118,21 @@ dependencies:
   delivery_plugin:
     git:
       url: https://github.com/invok3/delivery_plugin.git
+      ref: legacy  # For Flutter 3.3.0+ and Dart 3.3.4+
 ```
 
 ### Configuration
 
 #### Android
-- Ensure all necessary permissions are added to your `AndroidManifest.xml`.
+- Ensure all necessary permissions are added to your `AndroidManifest.xml`:
+  - READ_EXTERNAL_STORAGE (for custom sounds)
+  - Other required permissions...
+
+#### Version Compatibility
+- Main branch: Latest Flutter version
+- Legacy branch (`ref: legacy`):
+  - Dart: '>=3.3.4 <4.0.0'
+  - Flutter: '>=3.3.0'
 
 #### iOS
 - Update your `Info.plist` with any required permissions.
