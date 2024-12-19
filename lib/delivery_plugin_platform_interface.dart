@@ -23,7 +23,17 @@ abstract class DeliveryPluginPlatform extends PlatformInterface {
     _instance = instance;
   }
 
-  Future<void> showAlarm({required Map<String, dynamic> message, required String entryPoint}) {
+  Future<void> showAlarm({
+    required String entryPoint,
+    required String channelId,
+    required String channelName,
+    required String channelDescription,
+    required String title,
+    required String message,
+    String? cancelActionText,
+    int? notificationID,
+    String? customRingtoneAssetUri,
+  }) {
     throw UnimplementedError('showAlarm() has not been implemented.');
   }
 
