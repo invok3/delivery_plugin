@@ -39,6 +39,7 @@ class _MyAppState extends State<MyApp> {
 
   Future<void> initFirebase() async {
     if (firebaseInitialized) return;
+    await Future.delayed(Duration(seconds: 2));
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     FirebaseMessaging.instance.getToken().then((token) {
       debugPrint('Firebase token: $token');
@@ -51,7 +52,9 @@ class _MyAppState extends State<MyApp> {
       print("onMessage => ${message.toMap()}");
     });
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {});
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      print("onMessage: ${message.toMap()}");
+    });
     FirebaseMessaging.instance.subscribeToTopic('test');
     setState(() {
       firebaseInitialized = true;
@@ -70,7 +73,9 @@ class _MyAppState extends State<MyApp> {
           children: [
             SizedBox(width: double.maxFinite),
             Text('Delivery Plugin Example'),
-            firebaseInitialized ? Text('Firebase initialized') : CircularProgressIndicator(),
+            firebaseInitialized
+                ? Text('Firebase initialized ${Firebase.app().options.projectId}')
+                : CircularProgressIndicator(),
           ],
         ),
       ),
