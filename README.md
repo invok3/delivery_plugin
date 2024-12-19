@@ -22,6 +22,7 @@ A Flutter plugin that provides full-screen alarm functionality with platform-spe
 | Full Screen Alarm                  |   ✅   | ❌ | Display full screen alarm view with custom Flutter UI                   |
 | Full Screen Notifications          |   ✅   | ❌ | Display full screen alerts for important notifications                  |
 | Custom Sound Support               |   ✅   | ❌ | Play custom notification sounds                                         |
+| Configurable Notification Channel  |   ✅   | ❌ | Customize notification channel ID, name, and description                |
 | Background Service                 |   ✅   | ❌ | Keep service alive for reliable message handling                        |
 | Screen Wake Lock                   |   ✅   | ❌ | Wake device screen for critical notifications                           |
 | Battery Optimization Bypass        |   ✅   | ❌ | Request ignore battery optimizations                                    |
@@ -36,10 +37,19 @@ A Flutter plugin that provides full-screen alarm functionality with platform-spe
 // Initialize the plugin
 final deliveryPlugin = DeliveryPlugin();
 
-// Show full-screen alarm with custom entry point
+// Show full-screen alarm with custom configuration
 await deliveryPlugin.showAlarm(
   message: {'key': 'value'}, // Any custom data you want to pass to your UI
   entryPoint: 'alarmScreen', // Your custom Flutter entry point
+  notificationConfig: {
+    'channelId': 'alarm_channel',
+    'channelName': 'Alarm Notifications',
+    'channelDescription': 'Notifications for important alarms',
+    'title': 'Incoming Alarm',
+    'message': 'Tap to respond',
+    'notificationId': 512, // Optional, defaults to 512
+    'customRingtoneAssetUri': 'uri_to_custom_sound' // Optional
+  }
 );
 
 // Cancel the alarm
@@ -91,7 +101,7 @@ This plugin can be integrated with various event sources:
 |-------|--------|----------|-------------|
 | Entry Point Null | ✅ | High | Fixed: Implemented proper cleanup and null safety checks |
 | Service Lifecycle | ✅ | Medium | Verified service behavior on Android 13 (SDK 33) |
-| Message Parameter Refactor | 🟡 | Medium | Refactor message parameter to influence:<br>- Notification title<br>- Notification message<br>- Alarm type<br>- Alarm sound<br>- Other customizable fields |
+| Message Parameter Refactor | ✅ | Medium | Implemented configurable notification channel and parameters |
 
 ### iOS
 | Issue | Status | Priority | Description |

@@ -28,25 +28,47 @@ import androidx.core.app.NotificationCompat.Action
 class FlutterAlarmService : Service() {
 
     private var entryPoint: String? = null
-    private var firebaseMessage: String? = null
-    private val channelId = "delivery_alarm_service"
-    private val channelName = "Delivery Alarm Service"
-    private val title = "Delivery Alarm"
-    private val message = "New Orders To be Checked"
-    private val notificationID = 1945
+    private var channelId:String? = null
+    private var channelName:String? = null
+    private var channelDescription:String? = null
+    private var title:String? = null
+    private var message:String? = null
+    private var cancelActionText:String? = null
+    private var notificationID:Int = 512
+    private var customRingtoneAssetUri: Uri? = null
     private var mediaPlayer: MediaPlayer? = null
-    private val defaultRingtoneReference: Uri = Settings.System.DEFAULT_RINGTONE_URI
     private var actualRingtoneUri: Uri? = null
+    private val defaultRingtoneReference: Uri = Settings.System.DEFAULT_RINGTONE_URI
 
     //    private val silentUri:Uri =  Uri.parse("android.resource://" + this.packageName + "/" + R.raw.silent); // Silent audio file if needed
     private var ringtone: Ringtone? = null
+
+
+    companion object {
+        var isRunning:Boolean = false
+    }
 
     override fun onBind(p0: Intent?): IBinder? {
         return null
     }
 
 
+    override fun onDestroy() {
+        isRunning=false
+        super.onDestroy()
+    }
+
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if(!getIntentExtras(intent)){
+            Log.d(this.javaClass.name,"Unable to start service with non-valid args")
+            try {
+                killService()
+            } catch (e: Exception) {
+                Log.d(this.javaClass.name + "onStartCommand => ", "Failed to kill service!")
+            }
+            return START_NOT_STICKY
+        }
         val action = intent?.action
         if (action == "stopService") {
             try {
@@ -64,6 +86,53 @@ class FlutterAlarmService : Service() {
         return START_NOT_STICKY
     }
 
+    private fun getIntentExtras(intent: Intent?):Boolean  {
+        if(intent == null) {
+            Log.d(this.javaClass.name, "empty args!")
+            return false
+        }
+        entryPoint = intent.getStringExtra("entryPoint")
+        if(entryPoint == null){
+            Log.d(this.javaClass.name, "No entryPoint: entryPoint is required!")
+            return false
+        }
+        channelId = intent.getStringExtra("channelId")
+        if(channelId == null){
+            Log.d(this.javaClass.name, "No channelId: channelId is required!")
+            return false
+        }
+        channelName = intent.getStringExtra("channelName")
+        if(channelName == null){
+            Log.d(this.javaClass.name, "No channelName: channelName is required!")
+            return false
+        }
+        channelDescription = intent.getStringExtra("channelDescription")
+        if(channelDescription == null){
+            Log.d(this.javaClass.name, "No channelDescription: channelDescription is required!")
+            return false
+        }
+        title = intent.getStringExtra("title")
+        if(title == null){
+            Log.d(this.javaClass.name, "No title: title is required!")
+            return false
+        }
+        message = intent.getStringExtra("message")
+        if(message == null){
+            Log.d(this.javaClass.name, "No message: message is required!")
+            return false
+        }
+        notificationID = intent.getIntExtra("notificationID", 512)
+
+        cancelActionText = intent.getStringExtra("cancelActionText")
+
+        val customUri:String? = intent.getStringExtra("customRingtoneAssetUri")
+        try {
+            customRingtoneAssetUri = Uri.parse(customUri)
+        }catch (_:Exception){}
+
+        return true
+    }
+
     private fun createNotification(): Notification {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -72,7 +141,7 @@ class FlutterAlarmService : Service() {
                 channelName,
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = channelName
+                description = channelDescription
                 setSound(
                     Uri.EMPTY, AudioAttributes.Builder()
                         .build()
@@ -114,10 +183,10 @@ class FlutterAlarmService : Service() {
             )
         }
 
-        val stopServiceAction = Action(android.R.drawable.ic_delete, "Ignore", stopPendingIntent)
 
-        val builder = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(android.R.drawable.ic_dialog_alert)// Replace with your call icon
+
+        val builder = NotificationCompat.Builder(this, channelId!!)
+            .setSmallIcon(android.R.drawable.ic_popup_reminder)
             .setContentTitle(title)
             .setContentText(message)
             .setPriority(NotificationCompat.PRIORITY_MAX) // Heads-up lower if not working For SDK < 26
@@ -128,8 +197,11 @@ class FlutterAlarmService : Service() {
             .setSound(null)
             .setAutoCancel(true) // ??
             .setContentIntent(pendingIntent) // when clicked
-            .addAction(stopServiceAction) // actions
             .setFullScreenIntent(pendingIntent, true) // if locked
+        if(cancelActionText != null) {
+            val stopServiceAction = Action(android.R.drawable.ic_delete, cancelActionText, stopPendingIntent)
+            builder.addAction(stopServiceAction) // actions
+        }
         // more details...
         return builder.build()
     }
@@ -203,8 +275,6 @@ class FlutterAlarmService : Service() {
     private fun runService(intent: Intent?) {
         actualRingtoneUri =
             RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_RINGTONE)
-        entryPoint = intent?.getStringExtra("entryPoint")
-        firebaseMessage = intent?.getStringExtra("message")
 
         // Wake the device
         wakeDevice()

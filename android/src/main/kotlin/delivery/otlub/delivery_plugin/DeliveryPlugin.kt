@@ -18,6 +18,7 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import io.flutter.plugin.common.MethodChannel.Result
+import java.io.Serializable
 
 
 /** DeliveryPlugin */
@@ -39,12 +40,140 @@ class DeliveryPlugin : FlutterPlugin, MethodCallHandler {
             }
 
             "showAlarm" -> {
-                val args: List<Any> = call.arguments as List<Any>
-                val message = args.first()
-                val entryPoint = args.last()
+                // if service is running, return success
+                if(FlutterAlarmService.isRunning){
+                    Log.d(this.javaClass.name, "Service is already running")
+                    result.success(null)
+                    return
+                }
+                FlutterAlarmService.isRunning=true
+
+                val args: Any = call.arguments
+                if (args !is List<*>) {
+                    Log.d(this.javaClass.name, "Type Mismatch: List of args expected!")
+                    result.error("Type Mismatch", "List of args expected!", null)
+                    return
+                }
+                if (args.count() < 6) {
+                    Log.d(
+                        this.javaClass.name,
+                        "Invalid arguments: Refer to the documentation for more information!"
+                    )
+                    result.error(
+                        "Invalid arguments",
+                        "Refer to the documentation for more information!",
+                        null
+                    )
+                    return
+                }
+                if (args.count() > 9) {
+                    Log.d(
+                        this.javaClass.name,
+                        "Too many arguments: Refer to the documentation for more information!"
+                    )
+                    result.error(
+                        "Too many arguments",
+                        "Refer to the documentation for more information!",
+                        null
+                    )
+                    return
+                }
+
+                val entryPoint = args[0]
+                if (entryPoint !is String) {
+                    Log.d(
+                        this.javaClass.name,
+                        "Type Mismatch: (entryPoint) String expected ${entryPoint?.javaClass?.name} Found!"
+                    )
+                    result.error("Type Mismatch", "String expected!", null)
+                    return
+                }
+
+                val channelId = args[1]
+                if (channelId !is String) {
+                    Log.d(
+                        this.javaClass.name,
+                        "Type Mismatch: (channelId) String expected ${channelId?.javaClass?.name} Found!"
+                    )
+                    result.error("Type Mismatch", "String expected!", null)
+                    return
+                }
+
+                val channelName = args[2]
+                if (channelName !is String) {
+                    Log.d(
+                        this.javaClass.name,
+                        "Type Mismatch: (channelName) String expected ${channelName?.javaClass?.name} Found!"
+                    )
+                    result.error("Type Mismatch", "String expected!", null)
+                    return
+                }
+
+                val channelDescription = args[3]
+                if (channelDescription !is String) {
+                    Log.d(
+                        this.javaClass.name,
+                        "Type Mismatch: (channelDescription) String expected ${channelDescription?.javaClass?.name} Found!"
+                    )
+                    result.error("Type Mismatch", "String expected!", null)
+                    return
+                }
+
+                val title = args[4]
+                if (title !is String) {
+                    Log.d(
+                        this.javaClass.name,
+                        "Type Mismatch: (title) String expected ${title?.javaClass?.name} Found!"
+                    )
+                    result.error("Type Mismatch", "String expected!", null)
+                    return
+                }
+
+                val message = args[5]
+                if (message !is String) {
+                    Log.d(
+                        this.javaClass.name,
+                        "Type Mismatch: (message) String expected ${message?.javaClass?.name} Found!"
+                    )
+                    result.error("Type Mismatch", "String expected!", null)
+                    return
+                }
+
+                var cancelActionText:String? = null
+                if(args.count() > 6){
+                    val cancelActionTextOverride = args[6]
+                    if(cancelActionTextOverride is String){
+                        cancelActionText=cancelActionTextOverride
+                    }
+                }
+
+                var notificationID = 512
+                if (args.count() > 7) {
+                    val notificationIdOverride = args[7]
+                    if (notificationIdOverride is Int) {
+                        notificationID = notificationIdOverride
+                    }
+                }
+
+                var customRingtoneAssetUri: String? = null
+                if (args.count() > 8) {
+                    val customRingtoneAssetUriOverride = args[8]
+                    if (customRingtoneAssetUriOverride is String) {
+                        customRingtoneAssetUri = customRingtoneAssetUriOverride
+                    }
+                }
+
                 val intent = Intent(context, FlutterAlarmService::class.java).apply {
-                    putExtra("message", message.toString())
-                    putExtra("entryPoint", entryPoint.toString())
+                    putExtra("entryPoint", entryPoint)
+                    putExtra("channelId", channelId)
+                    putExtra("channelName", channelName)
+                    putExtra("channelDescription", channelDescription)
+                    putExtra("title", title)
+                    putExtra("message", message)
+                    putExtra("cancelActionText", cancelActionText)
+                    putExtra("notificationID", notificationID)
+                    putExtra("customRingtoneAssetUri", customRingtoneAssetUri)
+
                 }
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -74,7 +203,8 @@ class DeliveryPlugin : FlutterPlugin, MethodCallHandler {
 
     @RequiresApi(Build.VERSION_CODES.M)
     private fun isIgnoringBatteryOptimizations(): Boolean {
-        val powerManager: PowerManager = context.getSystemService(Application.POWER_SERVICE) as PowerManager
+        val powerManager: PowerManager =
+            context.getSystemService(Application.POWER_SERVICE) as PowerManager
         return powerManager.isIgnoringBatteryOptimizations(context.packageName)
     }
 
@@ -87,6 +217,7 @@ class DeliveryPlugin : FlutterPlugin, MethodCallHandler {
             context.startActivity(intent)
         }
     }
+
     private fun askForPermissions() {
         requestBatteryOptimization()
     }

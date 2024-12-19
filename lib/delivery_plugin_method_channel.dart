@@ -10,12 +10,26 @@ class MethodChannelDeliveryPlugin extends DeliveryPluginPlatform {
 
   @override
   Future<void> showAlarm({
-    required Map<String, dynamic> message,
     required String entryPoint,
+    required String channelId,
+    required String channelName,
+    required String channelDescription,
+    required String title,
+    required String message,
+    String? cancelActionText,
+    int? notificationID,
+    String? customRingtoneAssetUri,
   }) async {
     await methodChannel.invokeMethod('showAlarm', [
-      message,
       entryPoint,
+      channelId,
+      channelName,
+      channelDescription,
+      title,
+      message,
+      cancelActionText,
+      notificationID,
+      customRingtoneAssetUri,
     ]);
   }
 

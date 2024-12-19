@@ -9,11 +9,11 @@ import 'package:flutter/services.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  print("onBackgroundMessage => ${message.toMap()}");
-  DeliveryPlugin().showAlarm(
-    message: message.toMap(),
-    entryPoint: 'flutterAlarmScreen',
-  );
+  // print("onBackgroundMessage => ${message.toMap()}");
+  // DeliveryPlugin().showAlarm(
+  //   message: message.toMap(),
+  //   entryPoint: 'flutterAlarmScreen',
+  // );
 }
 
 void main() {
@@ -76,6 +76,18 @@ class _MyAppState extends State<MyApp> {
             firebaseInitialized
                 ? Text('Firebase initialized ${Firebase.app().options.projectId}')
                 : CircularProgressIndicator(),
+            ElevatedButton(
+              onPressed: () => DeliveryPlugin().showAlarm(
+                entryPoint: 'flutterAlarmScreen',
+                channelId: 'channelId',
+                channelName: 'channelName',
+                channelDescription: 'channelDescription',
+                title: 'title',
+                message: 'message',
+                cancelActionText: 'Skip',
+              ),
+              child: Text('show alarm'),
+            ),
           ],
         ),
       ),
